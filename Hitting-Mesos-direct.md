@@ -3,7 +3,7 @@ Instead of querying Marathon, we could query Mesos direct.
 
 #### To get the IP address of a framework task
 ```
-curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].statuses[].container_status.network_infos[].ip_address | more
+$ curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].statuses[].container_status.network_infos[].ip_address | more
 
 ...
 "10.16.204.95"
@@ -26,10 +26,11 @@ curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].statuses[].containe
 "10.16.204.94"
 ```
 
-You can get the ports from:
+# You can get the ports from task resources for frameworks like cassandra
 
 ```
-curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].resources.ports   | more
+$ curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].resources.ports   | more
+...
 "[1025-1026]"
 "[1025-1026]"
 "[1025-1026]"
@@ -56,3 +57,43 @@ curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].resources.ports   |
 "[80-80, 443-443, 9090-9091, 10000-10100]"
 "[9000-9000]"
 ```
+
+#### You can get ports from frameworks/tasks/discovery which would work better for most tasks
+
+```
+$ curl master.mesos:5050/frameworks | jq .frameworks[].tasks[].discovery.ports.ports[].number  | more
+1025
+1026
+1025
+1026
+1025
+1026
+5601
+14929
+14930
+28099
+28100
+14125
+14126
+15729
+15730
+10514
+10103
+12100
+12101
+12102
+12103
+10514
+10103
+31105
+10514
+10103
+5601
+9090
+9091
+```
+
+Downside is that this is a lot of data to process. (In our case about 5x the data we would need to process with Marathon).
+The upside it would work not just with marathon but all known mesos frameworks/tasks.
+
+Another downside is we loose some of the metadata from marathon like port names. 
