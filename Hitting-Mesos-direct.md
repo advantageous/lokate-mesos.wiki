@@ -1,3 +1,5 @@
+We are going to use the Marathon API due to the volume of data we would have to download and parse to do discovery direct with Mesos.
+
 Instead of querying Marathon, we could query Mesos direct.
 
 
