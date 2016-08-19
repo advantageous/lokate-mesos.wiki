@@ -31,14 +31,22 @@ discovery:marathon:///eventbus.sample-dcos3?portIndex=0
 discovery:marathon://marathon.mesos:8080/eventbus.sample-dcos3?portIndex=0
 ```
 
-All of this should be doable using the following:
+## Search by port (servicePort)
+```
+# Default host
+discovery:marathon:///eventbus.sample-dcos3?servicePort=10101
+# Specify host
+discovery:marathon://marathon.mesos:8080/eventbus.sample-dcos3?servicePort=10101
+```
+
+All of this should be doable using the following Mesos REST-API:
 
 ```
 $ curl marathon.mesos:8080/v2/apps/sample-dcos3 | jq .
 ```
 
 Which gives the following output:
-(Edited to only show the parts we need for this:
+(Edited to only show the parts we need for this)
 ```
 {
   "app": {
@@ -123,3 +131,7 @@ Which gives the following output:
 }
 
 ```
+
+## Health 
+
+Note we check to see if there are health checks, and then we only return a task address if `healthCheckResults.alive=true`
